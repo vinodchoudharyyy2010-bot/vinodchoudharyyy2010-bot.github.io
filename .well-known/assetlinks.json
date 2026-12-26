@@ -1,1 +1,8 @@
-/storage/emulated/0/Download/___REDACTED___ - Google Play package/assetlinks.json
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.vinodchoudharyyy2010_bot.twa",
+        "sha256_cert_fingerprints": ["0F:C8:B1:5C:07:16:A8:E6:7B:88:BD:81:C0:17:B4:FE:F5:24:0C:14:8D:B6:B7:03:DB:E5:5E:64:F1:A7:27:B7"]
+      }
+    }]
