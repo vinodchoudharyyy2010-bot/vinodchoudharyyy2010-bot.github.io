@@ -1,0 +1,42 @@
+<!doctype html><html lang="hi-Latn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#17324d"><title>Ank Jodo</title>
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#17324d;color:#fff;font:16px system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);user-select:none}
+h1{margin:0;font-size:2.4rem}.bar{width:min(92vw,420px);display:flex;justify-content:space-between;align-items:center}
+button{font:700 1rem system-ui;border:0;border-radius:8px;padding:10px 16px;background:#ffcb47;color:#17324d}
+#b{width:min(92vw,420px);aspect-ratio:1;display:grid;grid-template:repeat(4,1fr)/repeat(4,1fr);gap:8px;padding:8px;background:#0e2238;border-radius:16px;touch-action:none}
+.t{display:flex;align-items:center;justify-content:center;border-radius:10px;background:#244665;font-weight:800;font-size:clamp(1.3rem,7vw,2rem)}
+p{margin:0;text-align:center;min-height:1.4em}
+</style></head><body>
+<div class="bar"><h1>Ank Jodo</h1><button id="n">Naya game</button></div>
+<div class="bar"><span>Score: <b id="s">0</b></span><span>Best: <b id="h">0</b></span><button id="u">Undo</button></div>
+<div id="b"></div><p id="m" aria-live="polite">Swipe karke same ank jodo</p>
+<script>
+let g,score,prev,best=0,won;
+const $=i=>document.getElementById(i),C=['#f6f1e1','#ffe29a','#ffcb47','#ff9f45','#ff7a59','#e8505b','#b84a8c','#7d5ba6','#4a7bd0','#2a9d8f','#57cc99'];
+try{best=+localStorage.getItem('aj-best')||0}catch(e){}
+function add(){const e=g.flatMap((v,i)=>v?[]:[i]);if(e.length)g[e[Math.random()*e.length|0]]=Math.random()<.9?2:4}
+function start(){g=Array(16).fill(0);score=0;prev=null;won=false;add();add();$('m').textContent='Swipe karke same ank jodo';draw()}
+function draw(){$('b').innerHTML=g.map(v=>{const c=v?C[Math.min(Math.log2(v)-1,10)]:'';return `<div class="t" style="${v?`background:${c};color:${v<64?'#17324d':'#fff'}`:''}">${v||''}</div>`}).join('');
+if(score>best){best=score;try{localStorage.setItem('aj-best',best)}catch(e){}}$('s').textContent=score;$('h').textContent=best}
+// d: 0 left, 1 right, 2 up, 3 down
+function move(d){const old=[...g],os=score;
+for(let l=0;l<4;l++){const ix=[0,1,2,3].map(k=>{const j=d%2?3-k:k;return d<2?l*4+j:j*4+l});
+const a=ix.map(i=>g[i]).filter(Boolean),r=[];
+for(let i=0;i<a.length;i++){if(a[i]===a[i+1]){r.push(a[i]*2);score+=a[i]*2;i++}else r.push(a[i])}
+ix.forEach((i,k)=>g[i]=r[k]||0)}
+if(g.every((v,i)=>v===old[i]))return;
+prev={g:old,s:os};add();draw();
+if(!won&&g.includes(2048)){won=true;$('m').textContent='Shabaash! 2048 ban gaya. Khelte raho.'}
+if(!g.some((v,i)=>!v||(i%4<3&&v===g[i+1])||v===g[i+4]))$('m').textContent='Game over. Undo ya naya game dabao.'}
+$('n').onclick=start;
+$('u').onclick=()=>{if(prev){g=prev.g;score=prev.s;prev=null;$('m').textContent='';draw()}};
+let x,y;const b=$('b');
+b.onpointerdown=e=>{x=e.clientX;y=e.clientY;try{b.setPointerCapture(e.pointerId)}catch(_){}};
+b.onpointerup=e=>{const dx=e.clientX-x,dy=e.clientY-y;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?1:0):(dy>0?3:2))};
+onkeydown=e=>{const d=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(e.key);if(d>=0){e.preventDefault();move(d)}};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+start();
+</script></body></html>
